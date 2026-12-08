@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>云栈售后服务</title>
+  <link rel="stylesheet" href="/commerce.css">
+  <script src="/commerce.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner"><div class="brand"><span class="mark" aria-hidden="true">▥</span> 云栈售后服务</div>
+      <div class="identity"><span id="current-id"></span><span class="sandbox">本地模拟</span><button id="show-buyer-login" class="outline" hidden>买家登录</button><button id="switch-buyer" class="outline" hidden>切换买家</button><button id="large-text" class="outline" type="button" aria-pressed="false">大字</button><a id="staff-link" class="outline" href="/?panel=staff">企业售后</a><a id="buyer-link" class="outline" href="/" hidden>买家对话</a><button id="sign-out" class="outline" hidden>退出登录</button></div></div>
+  </header>
+  <main class="wrap">
+    <section id="login-view" class="entry" hidden>
+      <div class="intro">
+        <div class="intro-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <h1>订单与售后，<br>从这里开始。</h1>
+        <p>登录后查看买家订单、退换货规则和对话。</p>
+      </div>
+      <form id="login-form" class="login-card">
+        <h2>登录企业售后</h2>
+        <label>企业售后账号<input id="login-id" autocomplete="username" required maxlength="40" placeholder="例如 staff01"></label>
+        <label>密码<input id="login-password" type="password" autocomplete="current-password" required maxlength="100"></label>
+        <button type="submit" class="primary">登录</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+    <section id="buyer-view" hidden aria-labelledby="buyer-heading">
+      <dialog id="buyer-login" class="panel catalogue" aria-labelledby="buyer-login-heading">
+        <header class="catalogue-head"><h2 id="buyer-login-heading">买家账号核验</h2><button id="close-buyer-login" class="outline" type="button">返回</button></header>
+        <form id="buyer-login-form" class="login-card">
+          <label>买家账号<input id="buyer-account" name="username" autocomplete="username" required maxlength="40"></label>
+          <label>买家密码<input id="buyer-password" name="password" type="password" autocomplete="current-password" required maxlength="100"></label>
+          <button class="primary" type="submit">登录买家账号</button>
+          <p id="buyer-login-error" class="error" role="alert"></p>
+        </form>
+      </dialog>
+      <dialog id="return-desk" class="panel catalogue" aria-labelledby="return-heading">
+        <header class="catalogue-head"><h2 id="return-heading">退换货办理</h2><form method="dialog"><button class="outline">关闭退换货</button></form></header>
+        <div class="return-desk-content">
+          <p id="return-error" class="error" role="alert"></p>
+          <form id="return-form" class="return-form">
+            <div class="return-fields">
+              <label>订单号<input id="return-order" list="return-orders" maxlength="80" required></label>
+              <datalist id="return-orders"></datalist>
+              <label>商品行<select id="return-line" required></select></label>
+              <label>申请类型<select id="return-kind"><option value="return">退货</option><option value="exchange">换货</option></select></label>
+              <label>办理方式<select id="return-basis"><option value="no_reason">无理由</option><option value="quality">质量问题</option></select></label>
+              <label>数量<input id="return-quantity" type="number" min="1" value="1" required></label>
+              <label id="return-target-field" hidden>目标商品规格编号<input id="return-target" maxlength="80" placeholder="例如 CUP-M"></label>
+            </div>
+            <p id="return-line-summary"></p>
+            <label id="return-condition-field" class="return-check"><input id="return-condition" type="checkbox"> 商品保持完好，配件及赠品可一并寄回</label>
+            <label id="return-description-field" hidden>问题描述<textarea id="return-description" maxlength="600" rows="2" placeholder="例如运行几分钟后自动关机"></textarea></label>
+            <label id="return-evidence-field" hidden>照片、视频或检测凭证编号（选填）<input id="return-evidence" maxlength="500"></label>
+            <label>特殊寄回需求（选填）<input id="return-special" maxlength="200" placeholder="例如希望今晚取件"></label>
+            <button class="primary" type="submit">确认提交退换货</button>
+          </form>
+          <h3>我的申请</h3>
+          <div id="return-cases"></div>
+        </div>
+      </dialog>
+      <div class="page-title"><h1 id="buyer-heading">买家售后助手</h1><p id="buyer-intro"></p></div>
+      <div class="buyer-layout">
+        <div class="panel chat">
+          <div class="section-head"><h2>对话</h2><span><span id="buyer-mode"></span><span id="selected-order">等待选择订单</span></span></div>
+          <div id="buyer-messages" role="log" aria-label="买家对话" class="messages"></div>
+          <div id="shopping-actions" class="shopping-actions" aria-label="继续咨询推荐商品" hidden></div>
+          <details id="buyer-receipts" class="order-choices" hidden><summary>本轮查询和操作回执</summary><ul id="receipt-items"></ul></details>
+          <div id="order-choices" class="order-choices" hidden>
+            <strong>选择订单</strong>
+            <div id="order-options" class="order-options"></div>
+          </div>
+          <div id="draft" class="draft" hidden>
+            <strong>核对售后草稿</strong><p id="draft-detail"></p>
+            <div class="actions"><button id="confirm" class="primary">确认提交</button><button id="cancel" class="outline">取消草稿</button></div>
+          </div>
+          <form id="ask-form" class="composer"><label for="question" class="sr">发给助手</label>
+            <input id="question" required maxlength="600" placeholder="例如 查我买的手机参数和预计到货"><button type="submit" class="primary">发送</button>
+          </form>
+          <p id="buyer-error" class="error panel-error" role="alert"></p>
+        </div>
+        <div class="buyer-side">
+        <section id="shopping-goal" class="panel goal-card" aria-labelledby="goal-heading" hidden>
+          <div class="goal-head"><h2 id="goal-heading">当前目标</h2><span id="goal-status"></span></div>
+          <div id="goal-content"></div>
+          <div id="goal-buttons" class="actions"></div>
+        </section>
+        <aside class="panel quick" aria-labelledby="quick-heading">
+          <h2 id="quick-heading">常用查询</h2>
+          <button class="primary" data-question="帮我选商品">帮我选商品</button>
+          <button id="ask-shipping" class="outline">查快递</button>
+          <button class="outline" data-question="有优惠券吗？">查优惠券</button>
+          <button id="open-catalogue" class="outline" aria-haspopup="dialog">查看商品目录</button>
+          <button id="open-returns" class="outline">退换货</button>
+        </aside>
+        </div>
+      </div>
+      <dialog id="buyer-catalogue" class="panel catalogue" aria-labelledby="catalogue-heading">
+        <header class="catalogue-head">
+          <h2 id="catalogue-heading">商品目录</h2>
+          <form method="dialog"><button class="outline">关闭</button></form>
+        </header>
+        <div class="catalogue-filters">
+          <label>搜索商品<input id="catalogue-search" type="search" placeholder="商品名、型号或 SKU" maxlength="80" autofocus></label>
+          <label>商品品类<select id="catalogue-category"><option value="">全部品类</option></select></label>
+        </div>
+        <p id="catalogue-count" class="catalogue-count" role="status"></p>
+        <p id="catalogue-error" class="error" role="alert"></p>
+        <ul id="catalogue-products" class="catalogue-products" aria-label="商品列表"></ul>
+        <div id="catalogue-pages" class="catalogue-pages" hidden>
+          <button id="catalogue-previous" class="outline">上一页</button>
+          <span id="catalogue-page" aria-live="polite"></span>
+          <button id="catalogue-next" class="outline">下一页</button>
+        </div>
+      </dialog>
+    </section>
+    <section id="staff-view" hidden aria-labelledby="staff-heading">
+      <div class="page-title"><h1 id="staff-heading">企业售后工作台</h1><p>查看演示买家、订单和对话记录。</p></div>
+      <div class="desk-tabs" role="group" aria-label="工作台内容">
+        <button id="show-buyers" class="outline" aria-pressed="true">买家与订单</button>
+        <button id="show-policies" class="outline" aria-pressed="false">商品退换货规则</button>
+        <button id="show-products" class="outline" aria-pressed="false" hidden>模拟商品规格</button>
+        <button id="show-shipping" class="outline" aria-pressed="false" hidden>省级配送政策</button>
+        <button id="show-recent" class="outline" aria-pressed="false" hidden>最近七天订单</button>
+        <button id="show-promotions" class="outline" aria-pressed="false" hidden>分时优惠价</button>
+        <button id="show-goal-tasks" class="outline" aria-pressed="false" hidden>配送核查</button>
+        <button id="show-return-cases" class="outline" aria-pressed="false">退换货申请</button>
+      </div>
+      <p id="staff-error" class="error" role="alert"></p>
+      <div id="staff-return-cases" class="panel record" hidden><h2>退换货申请</h2><p id="staff-return-metrics"></p><div id="staff-return-list"></div></div>
+      <div id="staff-buyers" class="desk-layout">
+        <aside class="panel buyer-list"><h2>买家目录</h2><div id="customer-list"></div></aside>
+        <div class="desk-main">
+          <article class="panel record"><h2 id="profile-title">买家资料</h2><dl id="profile"></dl></article>
+          <article class="panel record"><h2>订单</h2><div class="overflow"><table>
+            <thead><tr><th>订单号</th><th>商品与品类</th><th>单价 / 金额</th><th>物流</th><th>退换要求</th></tr></thead>
+            <tbody id="staff-orders"></tbody>
+          </table></div></article>
+          <article class="panel record"><h2>售后工单</h2><ul id="staff-tickets"></ul></article>
+          <article class="panel record"><h2>买家与助手的对话</h2><div id="staff-messages" class="messages"></div></article>
+        </div>
+      </div>
+      <article id="staff-policies" class="panel record" hidden>
+        <h2>商品退换货规则</h2>
+        <p>以下为模拟规则。实际受理结果以人工核查为准。</p>
+        <div class="overflow"><table aria-label="商品退换货规则">
+          <thead><tr><th>品类</th><th>商品</th><th>核查期限</th><th>退货要求</th><th>换货要求</th></tr></thead>
+          <tbody id="policy-rows"></tbody>
+        </table></div>
+      </article>
+      <article id="staff-products" class="panel record" hidden>
+        <h2>模拟商品规格</h2>
+        <p id="product-summary"></p>
+        <div class="overflow"><table aria-label="模拟商品规格">
+          <thead><tr><th>商品编号</th><th>商品名称</th><th>品类</th><th>商品类型</th><th>模拟参数</th></tr></thead>
+          <tbody id="product-rows"></tbody>
+        </table></div>
+      </article>
+      <article id="staff-shipping" class="panel record" hidden>
+        <h2>省级配送政策</h2>
+        <p id="shipping-summary"></p>
+        <div class="overflow"><table aria-label="省级配送政策">
+          <thead><tr><th>目的省级地区</th><th>包邮政策</th><th>模拟运费</th><th>出库后预计送达</th></tr></thead>
+          <tbody id="shipping-rows"></tbody>
+        </table></div>
+      </article>
+      <article id="staff-recent" class="panel record" hidden>
+        <h2>最近七天订单</h2>
+        <p id="recent-summary"></p>
+        <div class="overflow"><table aria-label="最近七天订单">
+          <thead><tr><th>订单号与买家</th><th>商品与品类</th><th>下单时间</th><th>到货状态</th><th>模拟物流</th></tr></thead>
+          <tbody id="recent-rows"></tbody>
+        </table></div>
+      </article>
+      <article id="staff-promotions" class="panel record" hidden>
+        <h2>分时优惠价</h2>
+        <label class="price-period">时段 <select id="offer-period">
+          <option value="recent">最近七天</option><option value="all">全部时段</option>
+        </select></label>
+        <p id="promotion-summary"></p>
+        <div class="overflow"><table aria-label="分时优惠价">
+          <thead><tr><th>商品编号与名称</th><th>品类</th><th>优惠时段</th><th>参考价</th><th>模拟优惠价</th></tr></thead>
+          <tbody id="promotion-rows"></tbody>
+        </table></div>
+      </article>
+      <article id="staff-goal-tasks" class="panel record" hidden>
+        <h2>配送核查</h2><div id="goal-task-list"></div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商家简报</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/merchant.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="frame top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>商家简报</div>
+      <span class="mode">只读演示</span>
+    </div>
+  </header>
+  <main class="frame merchant-frame">
+    <div class="page-heading merchant-heading">
+      <div>
+        <h1 id="merchant-shop">店铺简报</h1>
+        <p>汇总本店演示订单及已登记的模拟退款。</p>
+      </div>
+      <button id="merchant-refresh" class="button outline" type="button">刷新简报</button>
+    </div>
+    <p id="merchant-error" class="notice" role="alert" hidden></p>
+    <div class="sheet merchant-report" id="merchant-report" aria-live="polite" hidden>
+      <dl>
+        <dt>订单实付</dt>
+        <dd id="merchant-paid"></dd>
+        <dt>订单数</dt>
+        <dd id="merchant-orders"></dd>
+      </dl>
+      <dl>
+        <dt>已登记模拟退款</dt>
+        <dd id="merchant-refunded"></dd>
+        <dt>退款笔数</dt>
+        <dd id="merchant-refunds"></dd>
+      </dl>
+    </div>
+  </main>
+</body>
+</html>

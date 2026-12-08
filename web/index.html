@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>售后服务台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="frame top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>售后服务台</div>
+      <div class="top-controls">
+        <span id="mode" class="mode" hidden></span>
+        <label class="customer-control">
+          <span>会话身份</span>
+          <select id="customer" disabled>
+            <option value="demo">演示客户 A</option>
+            <option value="other">演示客户 B</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div class="page-heading">
+      <h1>订单售后服务</h1>
+      <p>查询物流、申请售后，或查看已提交工单的进度。</p>
+    </div>
+    <p id="error" class="notice" role="alert" hidden></p>
+    <details id="product-compare" class="sheet product-compare" hidden>
+      <summary>商品比较</summary>
+      <form id="compare-form" class="compare-form">
+        <label>第一款商品 <select id="compare-first"></select></label>
+        <label>第二款商品 <select id="compare-second"></select></label>
+        <button id="compare-submit" class="button primary" type="submit" disabled>对比所选商品</button>
+      </form>
+      <div id="comparison-results" class="comparison-results" aria-live="polite"></div>
+    </details>
+    <div class="workspace">
+      <section class="chat sheet" aria-labelledby="chat-title">
+        <div class="section-head">
+          <div><h2 id="chat-title">售后对话</h2><p id="chat-account">正在连接会话</p></div>
+          <span id="chat-selection" class="selection-label" hidden></span>
+        </div>
+        <div id="transcript" class="transcript" role="log" aria-label="对话记录" aria-live="polite">
+          <div class="message agent">
+            <span class="avatar" aria-hidden="true">售</span>
+            <div class="message-main">
+              <div class="speaker">售后助手</div>
+              <div class="bubble">你好，你可以问我订单到了哪里，也可以说明需要售后的商品和原因。</div>
+            </div>
+          </div>
+          <div id="messages"></div>
+          <div id="waiting" class="waiting" role="status" hidden>正在处理这条消息…</div>
+        </div>
+        <aside id="draft" class="draft" aria-labelledby="draft-title" hidden>
+          <div class="draft-head"><h3 id="draft-title">核对售后草稿</h3><span>待确认</span></div>
+          <dl><dt>订单</dt><dd id="draft-order"></dd><dt>申请原因</dt><dd id="draft-reason"></dd></dl>
+          <div id="partial-draft" hidden>
+            <dl><dt>商品行</dt><dd id="draft-line"></dd><dt>预计退款</dt><dd id="draft-amount"></dd></dl>
+            <label for="return-quantity">退货件数</label>
+            <input id="return-quantity" type="number" min="1" step="1">
+            <button id="requote" class="button subtle" type="button">重新核算</button>
+          </div>
+          <div class="draft-actions">
+            <button id="cancel" class="button subtle" type="button">取消草稿</button>
+            <button id="confirm" class="button primary" type="button">确认提交</button>
+          </div>
+        </aside>
+        <div id="retry-area" class="retry" hidden>
+          <span>这条消息未完成。</span>
+          <button id="retry" class="button subtle" type="button">重试此消息</button>
+        </div>
+        <div class="compose">
+          <div class="suggestions" aria-label="常用问题">
+            <button type="button" data-message="我上次那单现在到哪了？">查询物流</button>
+            <button id="write-request" type="button" disabled>申请售后</button>
+            <button type="button" data-message="请说明售后政策。">了解售后政策</button>
+          </div>
+          <form id="compose">
+            <label for="message" class="sr-only">客户消息</label>
+            <textarea id="message" rows="2" maxlength="1500" placeholder="例如：背包到了哪里？" disabled></textarea>
+            <button id="send" type="submit" class="button primary" disabled>发送</button>
+          </form>
+        </div>
+      </section>
+
+      <aside class="rail" aria-label="订单与服务记录">
+        <section class="sheet orders" aria-labelledby="orders-title">
+          <div class="section-head"><div><h2 id="orders-title">我的订单</h2><p>选择订单，查询当前物流和售后进度。</p></div></div>
+          <ul id="delivery-updates" class="delivery-updates" aria-label="物流跟进" aria-live="polite" hidden></ul>
+          <div id="order-list" class="order-list"></div>
+          <div id="order-detail" class="order-detail" hidden>
+            <dl id="shipping-detail" class="shipping"></dl>
+            <div id="shipment" class="shipment" hidden>
+              <ol id="shipment-events" class="shipment-events" aria-label="物流时间线"></ol>
+              <div class="shipment-actions">
+                <button id="refresh-shipment" class="button outline" type="button">刷新物流</button>
+                <button id="report-missing" class="button outline" type="button" hidden>报告未收到</button>
+                <button id="confirm-received" class="button outline" type="button" hidden>确认已取回</button>
+              </div>
+            </div>
+            <button id="progress" class="button outline" type="button">查询工单进度</button>
+            <div id="return-applications"></div>
+          </div>
+        </section>
+        <section class="sheet evidence" aria-labelledby="evidence-title">
+          <div class="section-head"><div><h2 id="evidence-title">工具回执</h2><p>当前会话的查询结果和提交记录。</p></div></div>
+          <div id="evidence-list" class="evidence-list"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
