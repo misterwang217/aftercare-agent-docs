@@ -2,6 +2,12 @@
 
 功能概况、数据口径与验收进度见 [项目说明](docs/项目说明.md)。
 
+## 第四阶段验收
+
+[验收报告与离线复跑](docs/phase4/README.md) · [脱敏展示](docs/phase4/presentation.md)
+
+本仓库收录 V2 物流恢复修订，保留模型原始提议、服务端复核和回执。固定 A 组合成场景下，V2 常规业务通过 34/34，必需判断通过 23/23。未进行生产部署。
+
 ## 从 GitHub 克隆后运行
 
 在 Windows PowerShell 中进入克隆目录，用 Python 3.11 生成一套独立的全虚构数据，再启动双面板。离线演示使用 Python 标准库，无需模型密钥。
@@ -104,7 +110,7 @@ python -X utf8 src/shopping_goal_demo.py --db .local/cup-demo/commerce.sqlite ev
 复用原有 100 条模拟订单时，将 `--data` 指向历史原件。回放逐案创建内存数据库，按模拟事件测试确认、签收、跟进和售后。出库前取消与破损退款都验证财务审批和退款防重。历史首问和评分字段只保留在回放源文件中。
 
 ```powershell
-python -X utf8 src/replay_simulated_orders.py --data 'C:/Users/lenovo/Documents/Codex/2026-12-02/github-agent/project-one/data/simulated_orders_100.json' --output .local/cup-history/summary.json
+python -X utf8 src/replay_simulated_orders.py --data 'data/simulated_orders_100.json' --output .local/cup-history/summary.json
 ```
 
 ## 启动 998 商品双面板发布包

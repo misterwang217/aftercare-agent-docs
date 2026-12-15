@@ -1,6 +1,7 @@
 """Use DeepSeek to recognize buyer queries without delegating order selection or writes."""
 
 import json
+import phase1
 import os
 
 from aftercare import model_completion_from_env, parse_tool_calls
@@ -32,7 +33,15 @@ def live_completion(*, retry_transient=True):
 
 
 def classify(complete, message):
-    result = complete([{"role": "system", "content": PROMPT}, {"role": "user", "content": message}], TOOLS)
+    phase1.start("intent", allowed=INTENTS)
+    try:
+        return _classify(complete, message)
+    finally:
+        phase1.finish(action="classify")
+
+
+def _classify(complete, message):
+    result = phase1.invoke(complete, [{"role": "system", "content": PROMPT}, {"role": "user", "content": message}], TOOLS)
     try:
         calls = parse_tool_calls(result.get("tool_calls"))
         if len(calls) != 1 or calls[0]["function"]["name"] != "classify_buyer_query":

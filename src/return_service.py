@@ -56,8 +56,11 @@ def instant_text(instant):
     return datetime.fromtimestamp(instant, LOCAL_TIME).isoformat() if instant is not None else None
 
 
+CHANGE_KIND = re.compile(r"^(?:请|麻烦)?(?:帮我)?改(?:成|为)(退货|换货)[。！! ]*$")
+
+
 def declared(message):
-    return INTENT.search(message) and not NO_ACTION.search(message)
+    return bool(CHANGE_KIND.fullmatch(message.strip()) or (INTENT.search(message) and not NO_ACTION.search(message)))
 
 
 def notice(db, customer, message, received_at=None, concise=False):
@@ -77,6 +80,9 @@ def notice(db, customer, message, received_at=None, concise=False):
                                      AND excluded.order_hint!=return_notice.order_hint THEN excluded.notified_at
                                      ELSE min(return_notice.notified_at,excluded.notified_at) END""",
                    (customer, hint, kind, clock(db) if received_at is None else received_at, special))
+    if CHANGE_KIND.fullmatch(message.strip()):
+        label = "换货" if kind == "exchange" else "退货"
+        return f"已将办理意向改为{label}，尚未提交申请。请在「退换货办理」核对商品和数量。"
     if special:
         return "已登记时间和寄回需求。请在「退换货办理」确认商品。自行寄回可办理，取件由客服核实。"
     if concise or re.search(r"着急|急着|直接退|别劝|投诉", message):

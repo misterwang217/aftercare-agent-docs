@@ -6,7 +6,7 @@ import re
 import secrets
 import sqlite3
 import logging
-from contextlib import closing
+from contextlib import closing, nullcontext
 from dataclasses import asdict
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -88,7 +88,8 @@ class Login:
 
 
 class CommerceServer(ThreadingHTTPServer):
-    def __init__(self, port, database, complete=None):
+    def __init__(self, port, database, complete=None, *, goal_traces=None):
+        self.goal_traces = goal_traces or {}
         self.complete = complete
         self.database = database.resolve()
         self.sessions = {}
@@ -108,11 +109,21 @@ class CommerceServer(ThreadingHTTPServer):
         while not self.stop_goals.wait(0.5):
             try:
                 with self.connect() as db:
-                    for job in goals.scheduled(db):
+                    jobs = goals.scheduled(db)
+                    for gid, trace in self.goal_traces.items():
+                        trace.write("timeline", event="scan", due=any(j["id"] == gid for j in jobs))
+                    for job in jobs:
                         if self.stop_goals.is_set():
                             return
                         current = goals.owned(db, job["customer"], job["id"])
-                        result = goals.plan(db, current, job["trigger"], self.complete)
+                        trace = self.goal_traces.get(job["id"])
+                        with trace.turn() if trace else nullcontext():
+                            if trace:
+                                trace.write("timeline", event="wake", trigger=job["trigger"])
+                            result = goals.plan(db, current, job["trigger"], self.complete)
+                            if trace:
+                                trace.write("timeline", event="job_end")
+                                trace.finished.set()
                         if result:
                             logging.info("shopping goal %s wake=%s", job["id"], job["trigger"])
             except (ValueError, sqlite3.Error):

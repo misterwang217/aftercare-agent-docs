@@ -23,6 +23,7 @@ FILES = (
     "docs/CODEX_HANDOFF.md",
     "docs/中文电商售后 Agent 项目一开发与验收计划书.md",
     "src/aftercare.py",
+    "src/phase1.py",
     "src/project_paths.py",
     "src/aftercare_web.py",
     "src/partial_returns.py",

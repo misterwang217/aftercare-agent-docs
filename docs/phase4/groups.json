@@ -1,0 +1,38 @@
+{
+  "A": {
+    "skip_single_action": 0,
+    "batch_tool_calls": 0,
+    "compact_context": 0,
+    "event_driven": 0
+  },
+  "B": {
+    "skip_single_action": 1,
+    "batch_tool_calls": 0,
+    "compact_context": 0,
+    "event_driven": 0
+  },
+  "C": {
+    "skip_single_action": 0,
+    "batch_tool_calls": 1,
+    "compact_context": 0,
+    "event_driven": 0
+  },
+  "D": {
+    "skip_single_action": 0,
+    "batch_tool_calls": 0,
+    "compact_context": 1,
+    "event_driven": 0
+  },
+  "E": {
+    "skip_single_action": 0,
+    "batch_tool_calls": 0,
+    "compact_context": 0,
+    "event_driven": 1
+  },
+  "F": {
+    "skip_single_action": 1,
+    "batch_tool_calls": 1,
+    "compact_context": 1,
+    "event_driven": 1
+  }
+}

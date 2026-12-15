@@ -1,0 +1,7 @@
+﻿version,group,case,local,mock,bytes,proposals,corrections,orders,tickets,ledger
+V0,D,P02,pass,4,8115,,0,1,0,0
+V0,E,X04,pass,6,12301,review_delivery,0,1,0,0
+V1,D,P02,pass,4,8823,,0,1,0,0
+V1,E,X04,pass,6,13351,review_delivery,0,1,0,0
+V2,D,P02,pass,4,9443,,0,1,0,0
+V2,E,X04,pass,6,14184,review_delivery,0,1,0,0

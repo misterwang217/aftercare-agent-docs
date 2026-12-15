@@ -1,5 +1,6 @@
 """中文电商售后 Agent。Python 3.10+，仅使用标准库。"""
 import argparse
+import phase1
 import hashlib
 import http.client
 import json
@@ -531,11 +532,15 @@ def model_completion_from_env(*, retry_transient=False, base_url=None, model=Non
             {"Content-Type": "application/json", "Authorization": "Bearer " + key},
         )
         try:
-            with urllib.request.urlopen(req, timeout=45) as response:
-                return json.load(response)["choices"][0]["message"]
+            with phase1.attempt(model, messages, tools, native=True) as trace:
+                with urllib.request.urlopen(req, timeout=45) as response:
+                    result = json.load(response)
+                    trace["usage"] = result.get("usage")
+                    return result["choices"][0]["message"]
         except http.client.HTTPException as error:
             raise urllib.error.URLError(error) from error
 
+    request_once._per_attempt = True
     if not retry_transient:
         return request_once
 
@@ -548,6 +553,7 @@ def model_completion_from_env(*, retry_transient=False, base_url=None, model=Non
         sleep(1)
         return request_once(messages, tools, tool_choice=tool_choice)
 
+    complete._per_attempt = True
     return complete
 
 

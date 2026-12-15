@@ -10,7 +10,7 @@ import logistics
 import return_service as returns
 from aftercare import PENDING_REVIEW, payable_amount
 from partial_returns import REJECTED, WITHDRAWN, begin_write
-from shopping_goal_model import choose
+import phase1
 
 
 START = "2026-12-07T10:00:00+08:00"
@@ -308,6 +308,11 @@ def due_at(event, now):
     return min(stalled_at, now + 6 * 3600) if stalled_at > now else now + 6 * 3600
 
 
+def delivery_state(db, goal):
+    return dict(status=goal["status"], next_check=goal["next_check"],
+                tasks=[(t["id"], t["kind"], t["status"]) for t in tasks(db, goal)])
+
+
 def review_delivery(db, goal, trigger, event):
     now = clock(db)
     order = goal["order_id"]
@@ -335,16 +340,77 @@ def review_delivery(db, goal, trigger, event):
             "next_check": None if delivered else stamp(due_at(event, now))}
 
 
+def batch_required(db, goal, trigger, actions):
+    # One snapshot and dispatch. Optional history and transaction rechecks stay separate.
+    readings = (("catalogue", lambda: catalogue_with_titles(db)),
+                ("quotes", lambda: quote_options(db)),
+                ("preferences", lambda: preferences(db, goal)))
+    facts, receipts = {}, []
+    with db:
+        begin_write(db)
+        latest = require_goal(db, goal["customer"], goal["id"])
+        if latest["version"] != goal["version"] or latest["status"] != "planning":
+            return None
+        for action, (key, read) in zip(actions, readings):
+            try:
+                facts[key] = read()
+            except (sqlite3.OperationalError, OSError):
+                # Leave the missing action eligible in the normal planner.
+                continue
+            if key == "catalogue":
+                ids = [item["sku"] for item in facts[key]]
+            elif key == "quotes":
+                ids = [f"quote:{item['id']}" for item in facts[key].values()]
+            else:
+                ids = [f"preference:{item['id']}" for item in facts[key]]
+            record(db, goal, trigger, action, "合并读取本次比较所需资料", ids, {"evidence_count": len(ids)})
+            receipts.append(dict(action=action, evidence=ids, receipt=db.execute("SELECT last_insert_rowid()").fetchone()[0]))
+    phase1.start("goal", trigger=trigger, version=goal["version"], allowed=actions, source="rule", skip="batch")
+    phase1.finish(action="batch", children=receipts, changed=False)
+    return facts
+
+
+def unchanged_timer(db, goal):
+    with db:
+        begin_write(db)
+        current = require_goal(db, goal["customer"], goal["id"])
+        now = clock(db)
+        if (current["version"] != goal["version"] or current["status"] != "watching"
+                or current["wake_source"] or current["next_check"] is None or current["next_check"] > now):
+            return None
+        event = shipment_evidence(db, current)
+        if (not event or event["kind"] not in ("pickup", "transit")
+                or not 0 <= now - event["happened_at"] < logistics.STALL_SECONDS or tasks(db, current)):
+            return None
+        previous = db.execute("""SELECT evidence FROM goal_activity WHERE goal_id=? AND version=?
+            AND action='review_delivery' ORDER BY id DESC LIMIT 1""", (current["id"], current["version"])).fetchone()
+        evidence = [event["event_id"]]
+        if not previous or json.loads(previous["evidence"]) != evidence:
+            return None
+        receipt = review_delivery(db, current, "timer", event)
+        record(db, current, "timer", "review_delivery", "同一节点未达停滞阈值", evidence, receipt)
+        rid = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+    phase1.committed(rid, "review_delivery", evidence)
+    phase1.start("goal", trigger="timer", version=goal["version"], allowed=["review_delivery"],
+                 source="rule", skip="unchanged")
+    phase1.finish(action="review_delivery", receipt=rid, evidence=evidence, changed=True)
+    return receipt["result"]
+
+
 def plan(db, goal, trigger, complete):
     if goal["status"] not in ("planning", "watching"):
         return "当前目标已暂停或结束。"
     if trigger in AUTO_TRIGGER and goal["status"] != "watching":
         return None
+    if trigger == "timer" and phase1.enabled("event_driven"):
+        result = unchanged_timer(db, goal)
+        if result is not None:
+            return result
     missing = "这次最晚需要什么时候收到？例如「周四晚上 8 点前」。" if goal["deadline"] is None else (
         "这次的最高到手预算是多少元？" if goal["budget"] is None else None)
     facts = {}
     reply = None
-    for _ in range(6):
+    for step in range(6):
         if goal["status"] == "watching":
             actions = ("read_delivery",) if "event" not in facts else ("review_delivery", "wait")
         elif missing:
@@ -355,13 +421,30 @@ def plan(db, goal, trigger, complete):
             if not actions:
                 check_history = goal["purpose"] == "self" and not facts["preferences"] and "history" not in facts
                 actions = ("recommend", "read_history") if check_history else ("recommend",)
+        if (step == 0 and phase1.enabled("batch_tool_calls") and goal["status"] == "planning"
+                and actions == ("read_catalogue", "read_delivery", "read_preferences")):
+            facts = batch_required(db, goal, trigger, actions)
+            if facts is None:
+                return "目标已更新，请查看当前进度。"
+            continue
         try:
+            now = clock(db)
             context = {"trigger": trigger, "status": goal["status"], "purpose": goal["purpose"],
                        "budget_cents": goal["budget"], "deadline": stamp(goal["deadline"]),
-                       "simulated_now": stamp(clock(db)), "missing": missing,
+                       "simulated_now": stamp(now), "missing": missing,
                        "evidence": {k: ({"ml": v["ml"], "grams": v["grams"]} if v else None) if k == "history" else v
                                     for k, v in facts.items()}}
-            action = choose(complete, context, actions)
+            if goal["status"] == "watching" and "event" in facts:
+                context.update(scope="self", confirmed=bool(goal["order_id"]))
+                if facts["event"]:
+                    event = facts["event"]
+                    open_tasks = [t["kind"] for t in tasks(db, goal) if t["status"] == "待核查"]
+                    context["evidence"]["event"] = dict(
+                        event, happened_at_iso=stamp(event["happened_at"]),
+                        elapsed_seconds=now-event["happened_at"], stall_seconds=logistics.STALL_SECONDS,
+                        pending_review=bool(open_tasks), pending_task_kinds=open_tasks)
+            action = phase1.select(complete, context, actions, goal,
+                                   phase1.enabled("compact_context") and bool(pending_summary(db, goal)))
         except (ValueError, KeyError, TypeError, OSError, AttributeError, RuntimeError, IndexError) as error:
             with db:
                 begin_write(db)
@@ -371,9 +454,12 @@ def plan(db, goal, trigger, complete):
                         db.execute("UPDATE shopping_goals SET next_check=? WHERE id=?", (clock(db) + 300, goal["id"]))
                     record(db, goal, trigger, "model_unavailable", "可用的模型决策未返回",
                            receipt={"result": "未执行业务写入", "error": type(error).__name__,
+                                    "proposal_issue": phase1.proposal_issue(error),
                                     "http_status": getattr(error, "code", None), "available_actions": actions,
                                     "transport_cause": type(error.reason).__name__ if hasattr(error, "reason") else None})
             return "模型暂时无法完成这次判断。请稍后重试。"
+        proposed = action
+        audit = {}
         evidence = []
         if action == "read_catalogue":
             facts["catalogue"] = catalogue_with_titles(db)
@@ -396,8 +482,10 @@ def plan(db, goal, trigger, complete):
             begin_write(db)
             latest = require_goal(db, goal["customer"], goal["id"])
             if latest["version"] != goal["version"] or latest["status"] != goal["status"]:
+                phase1.finish(proposed=proposed, action=None, changed=False, discarded="stale_goal")
                 return "目标已更新，请查看当前进度。"
             if trigger in AUTO_TRIGGER and (latest["next_check"] is None or latest["next_check"] > clock(db)):
+                phase1.finish(proposed=proposed, action=None, changed=False, discarded="not_due")
                 return None
             receipt = {"evidence_count": len(evidence)}
             if action == "ask":
@@ -423,6 +511,7 @@ def plan(db, goal, trigger, complete):
                 receipt = {"skus": result["skus"]}
             elif action in ("review_delivery", "wait"):
                 event = shipment_evidence(db, goal)
+                before = delivery_state(db, latest)
                 needs_review = event and (event["kind"] == "delivered" or
                     (event["kind"] in ("pickup", "transit") and event["happened_at"] <= clock(db) - logistics.STALL_SECONDS)
                     or any(task["status"] == "待核查" for task in tasks(db, goal)))
@@ -434,6 +523,9 @@ def plan(db, goal, trigger, complete):
                     db.execute("UPDATE shopping_goals SET next_check=?,wake_source=NULL WHERE id=?", (next_check, goal["id"]))
                     receipt = {"result": "运输状态正常，等待下一次检查", "next_check": stamp(next_check)}
                 evidence = [event["event_id"]] if event else []
+                after = delivery_state(db, require_goal(db, goal["customer"], goal["id"]))
+                audit = dict(proposed=proposed, corrected=action != proposed, before_state=before,
+                             after_state=after, observed=context["evidence"].get("event"))
                 reply = receipt["result"]
             reasons = {"ask": "缺少影响选购的条件", "recommend": "按现有预算、库存、配送和偏好重新比较",
                        "wait": "保留配送跟进", "review_delivery": "按最新物流核对是否需要处理",
@@ -441,6 +533,10 @@ def plan(db, goal, trigger, complete):
                        "read_history": "仅查当前买家可核实商品规格的购买记录",
                        "read_catalogue": "查当前库存、到手价和规格", "read_delivery": "核查承运商配送记录"}
             record(db, goal, trigger, action, reasons[action], evidence, receipt)
+            receipt_id = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+        phase1.committed(receipt_id, action, evidence)
+        phase1.finish(action=action, receipt=receipt_id, evidence=evidence,
+                      changed=before != after if audit else action == "recommend", **audit)
         if reply is not None:
             return reply
     with db:

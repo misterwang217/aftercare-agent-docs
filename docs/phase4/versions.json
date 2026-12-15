@@ -1,0 +1,25 @@
+{
+  "versions": {
+    "V0": {
+      "commit": "012f15fc4aae6ca97c58c84c5954d18a3a23e53a",
+      "bundle": "ed86a50ab5dd2746dabdb0c857730ae1c2fb6ee0550d756a93be7d95b1360a3b",
+      "files": "ee99d333b76ec8a775fd79a55f791d7f39f8112c77f2d2ddbd344be0341862ae"
+    },
+    "V1": {
+      "commit": "8ffb0b7ad0e9502af347da9f3781b1327e9d24ec",
+      "bundle": "791e857253c308aefe7ace509c42321f852643950b6a3639d057752ad0cf70ac",
+      "files": "d068f652b115a49fcfe877cb70d0db083210c588084f80ce993f09a223d3106b"
+    },
+    "V2": {
+      "commit": "d57afccd8c6cd07111a74242bc6dd4d2da8143df",
+      "bundle": "1be39594d2a0f5494f920a3c2b19f5f0da1ffc85c1f5aaeec2267956ff336d67",
+      "files": "1fb82232226a4ca1289eb57cff4af270c464ba5eadc9cab82aee2378238b378b"
+    }
+  },
+  "python": "3.11.2 (tags/v3.11.2:878ead1, Feb  7 2023, 16:38:35) [MSC v.1934 64 bit (AMD64)]",
+  "master": "5d1acf3f636e90fd28c5031b27e644540650d54af7388a284e892106c312b0a1",
+  "groups": "ff93e1926594c386d36c641b167c25b59de074b55f4616e92120fabf525c4040",
+  "patch": "9abad3d199a88c4b92b758c44c870ddafd9d3f1194e730059765b40fa0962138",
+  "score": "local-1",
+  "model": "offline-first"
+}
