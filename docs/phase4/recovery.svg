@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="336" viewBox="0 0 1080 336" role="img" aria-labelledby="title desc">
+<title id="title">X03 物流恢复时的模型提议与实际操作</title>
+<desc id="desc">旧版三次提议等待，由服务端纠正。完整版三次主动复核。两版都更新了原待办。</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#132f3d"/><stop offset="1" stop-color="#081923"/></linearGradient>
+  <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#87bbc5" opacity=".22"/></pattern>
+</defs>
+<rect width="1080" height="336" rx="22" fill="url(#bg)"/>
+<rect x="16" y="15" width="234" height="304" rx="10" fill="url(#dots)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -9)">
+  <path d="M46 80V57H69 M202 57H225V80 M46 274V297H69 M202 297H225V274" stroke="#598494" stroke-width="3"/>
+  <path d="M22 246L91 283Q105 290 121 281L238 214Q253 206 237 197L208 181" stroke="#66ead2" stroke-width="3" stroke-dasharray="5 9"/>
+  <circle cx="108" cy="285" r="6" stroke="#66ead2" stroke-width="3" fill="#112734"/>
+  <g stroke="#122937" stroke-width="2.4">
+    <path d="M55 127L136 84L217 127L136 171Z" fill="#ffdb9c"/>
+    <path d="M55 127L136 171V261L55 216Z" fill="#ffac55"/>
+    <path d="M136 171L217 127V216L136 261Z" fill="#d9713c"/>
+  </g>
+  <path d="M87 111L169 155V188L186 178V146L104 102Z" fill="#fff2d5" opacity=".9"/>
+  <path d="M72 179L109 199V224L72 204Z" fill="#fff2d5"/>
+  <path d="M79 190L100 201M79 197L92 204" stroke="#804623" stroke-width="3"/>
+  <circle cx="198" cy="219" r="32" fill="#5ee6cc" stroke="#102733" stroke-width="6"/>
+  <path d="M185 219L194 228L212 209" stroke="#102733" stroke-width="6"/>
+</g>
+<g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+  <text x="280" y="48" font-family="monospace" font-size="18" letter-spacing="2" fill="#75e4ce">X03  /  DELIVERY RECOVERY</text>
+  <text x="278" y="100" font-size="38" font-weight="700" fill="#f2f7fa">物流恢复了，谁决定更新待办？</text>
+  <g font-size="20" fill="#a6c0cb"><text x="280" y="148">版本</text><text x="465" y="148">模型提议</text><text x="732" y="148">服务端处理</text></g>
+  <path d="M280 163H1030M280 224H1030M280 285H1030" stroke="#335461" stroke-width="1.4"/>
+  <g font-size="24" font-weight="600">
+    <text x="280" y="202" fill="#e7f0f4">V0  旧版</text>
+    <text x="465" y="202" fill="#ffbc78">3 次等待</text>
+    <text x="732" y="202" fill="#e7f0f4">纠正后更新原待办</text>
+    <text x="280" y="264" fill="#e7f0f4">V2  完整版</text>
+    <text x="465" y="264" fill="#6fe8d0">3 次主动复核</text>
+    <text x="732" y="264" fill="#e7f0f4">按提议更新原待办</text>
+  </g>
+  <path d="M649 194H695M687 186L695 194L687 202M649 256H695M687 248L695 256L687 264" stroke="#72939f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="280" y="316" fill="#a6c0cb" font-size="18">第四阶段公开对照  ·  同一合成场景  ·  每版 3 轮  ·  固定 A 组</text>
+</g>
+</svg>
